@@ -51,7 +51,7 @@ type BaseSignupParams = Parameters<typeof authClient.signUp.email>[0];
 interface ExtendedSignupParams extends BaseSignupParams {
   callsign: number;
   discordUsername: string;
-  discourseUsername?: string;
+  discourseUsername: string;
 }
 
 const DEFAULT_CALLSIGN_RANGE = { min: 1, max: 999 } as const;
@@ -102,13 +102,12 @@ const createSignupSchema = (
         .regex(discordUsernameRegex, 'Invalid Discord username format'),
       ifcUsername: z
         .string()
+        .trim()
         .min(3, 'IFC username must be at least 3 characters')
         .max(
           IFC_USERNAME_MAX_LENGTH,
           `IFC username must be at most ${IFC_USERNAME_MAX_LENGTH} characters`
-        )
-        .optional()
-        .or(z.literal('')),
+        ),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: "Passwords don't match",
@@ -378,10 +377,7 @@ export default function SignupPage({
         name: data.name,
         callsign: parseInt(data.callsignNumber.toString(), 10),
         discordUsername: data.discordUsername,
-        discourseUsername:
-          data.ifcUsername && data.ifcUsername.trim() !== ''
-            ? data.ifcUsername
-            : undefined,
+        discourseUsername: data.ifcUsername.trim(),
         callbackURL: '/',
       };
 
@@ -565,7 +561,7 @@ export default function SignupPage({
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="block text-sm font-medium text-foreground">
-                      IFC Username (Optional)
+                      IFC Username
                     </FormLabel>
                     <FormControl>
                       <Input
@@ -821,7 +817,7 @@ export default function SignupPage({
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel className="block text-sm font-medium text-foreground">
-                          IFC Username (Optional)
+                          IFC Username
                         </FormLabel>
                         <FormControl>
                           <Input
