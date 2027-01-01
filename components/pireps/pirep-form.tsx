@@ -206,7 +206,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
 
   function openACARS() {
     setAcarsOpen(true);
-    loadFlights();
+    loadFlights({ page: 1 });
   }
 
   const { execute, isPending } = useAction(createPirepAction, {
