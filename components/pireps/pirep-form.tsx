@@ -180,25 +180,25 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
     form,
   ]);
 
-  const {
-    execute: loadFlights,
-    isPending: isLoadingFlights,
-  } = useAction(getUserFlightsAction, {
-    onSuccess: ({ data }) => {
-      if (data?.data && Array.isArray(data.data)) {
-        setFlights(data.data);
-      } else {
-        setFlights([]);
-      }
-    },
-    onError: (errorResponse) => {
-      const errorMessage = extractActionErrorMessage(
-        errorResponse as ActionErrorResponse,
-        'Failed to load Infinite Flight history'
-      );
-      toast.error(errorMessage);
-    },
-  });
+  const { execute: loadFlights, isPending: isLoadingFlights } = useAction(
+    getUserFlightsAction,
+    {
+      onSuccess: ({ data }) => {
+        if (data?.data && Array.isArray(data.data)) {
+          setFlights(data.data);
+        } else {
+          setFlights([]);
+        }
+      },
+      onError: (errorResponse) => {
+        const errorMessage = extractActionErrorMessage(
+          errorResponse as ActionErrorResponse,
+          'Failed to load Infinite Flight history'
+        );
+        toast.error(errorMessage);
+      },
+    }
+  );
 
   function openACARS() {
     setAcarsOpen(true);
@@ -299,10 +299,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
           ) : (
             <div className="space-y-3">
               {flights.map((flight) => (
-                <div
-                  key={flight.id}
-                  className="rounded-lg border p-4"
-                >
+                <div key={flight.id} className="rounded-lg border p-4">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 font-semibold">
                       <Plane className="h-4 w-4" />
