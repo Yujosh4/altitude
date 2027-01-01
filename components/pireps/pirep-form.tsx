@@ -135,6 +135,9 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
 
   const [acarsOpen, setAcarsOpen] = useState(false);
   const [flights, setFlights] = useState<ACARSFlight[]>([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [hasMoreFlights, setHasMoreFlights] = useState(false);
+  const [hasLoadedFlights, setHasLoadedFlights] = useState(false);
 
   const form = useForm<PirepFormValues>({
     resolver: zodResolver(pirepFormSchema),
@@ -189,9 +192,22 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
     {
       onSuccess: ({ data }) => {
         if (data?.data && Array.isArray(data.data)) {
-          setFlights(data.data);
+          if (data.pageIndex === 1) {
+            setFlights(data.data);
+          } else {
+            setFlights((previousFlights) => [
+              ...previousFlights,
+              ...data.data,
+            ]);
+          }
+
+          setCurrentPage(data.pageIndex);
+          setHasMoreFlights(data.hasNextPage);
+          setHasLoadedFlights(true);
         } else {
           setFlights([]);
+          setHasMoreFlights(false);
+          setHasLoadedFlights(true);
         }
       },
       onError: (errorResponse) => {
@@ -199,6 +215,8 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
           errorResponse as ActionErrorResponse,
           'Failed to load Infinite Flight history'
         );
+
+        setHasLoadedFlights(true);
         toast.error(errorMessage);
       },
     }
@@ -206,6 +224,10 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
 
   function openACARS() {
     setAcarsOpen(true);
+    setCurrentPage(1);
+    setHasMoreFlights(false);
+    setHasLoadedFlights(false);
+    setFlights([]);
     loadFlights({ page: 1 });
   }
 
@@ -291,11 +313,11 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
             </DialogDescription>
           </DialogHeader>
 
-          {isLoadingFlights ? (
+          {!hasLoadedFlights && isLoadingFlights ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
               Loading your flight history...
             </div>
-          ) : flights.length === 0 ? (
+          ) : hasLoadedFlights && flights.length === 0 ? (
             <div className="py-8 text-center text-sm text-muted-foreground">
               No flights were found. Make sure your Infinite Flight account is
               linked and that you have completed flights.
@@ -358,6 +380,21 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                   </div>
                 </div>
               ))}
+
+              {hasMoreFlights && (
+                <div className="flex justify-center pt-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => loadFlights({ page: currentPage + 1 })}
+                    disabled={isLoadingFlights}
+                  >
+                    {isLoadingFlights
+                      ? 'Loading...'
+                      : 'Load More Flights'}
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
