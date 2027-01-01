@@ -1,4 +1,3 @@
-
 import { db } from '@/db';
 import { airline } from '@/db/schema';
 import { decrypt } from '@/lib/encryption';
