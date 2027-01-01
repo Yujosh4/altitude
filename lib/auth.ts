@@ -1,3 +1,4 @@
+
 import type { BetterAuthOptions, User } from 'better-auth';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
@@ -67,7 +68,7 @@ export const auth = betterAuth({
   session: {
     cookieCache: {
       enabled: true,
-      maxAge: 300, // 5 minutes
+      maxAge: 300,
     },
   },
   emailAndPassword: {
@@ -93,21 +94,32 @@ export const auth = betterAuth({
             }
           }
 
-          if (dbUser.discourseUsername) {
-            const existingUser = await db
-              .select()
-              .from(users)
-              .where(eq(users.discourseUsername, dbUser.discourseUsername))
-              .get();
+          // Validate and normalize the IFC username.
+          const ifcUsername = dbUser.discourseUsername?.trim();
 
-            if (existingUser) {
-              throw new APIError('BAD_REQUEST', {
-                message: 'This IFC username is already registered',
-              });
-            }
+          if (
+            !ifcUsername ||
+            ifcUsername.length < 3 ||
+            ifcUsername.length > 20
+          ) {
+            throw new APIError('BAD_REQUEST', {
+              message: 'IFC username must be between 3 and 20 characters',
+            });
           }
 
-          // Enforce pilot callsign range at signup (staff roles are not present yet)
+          const existingUser = await db
+            .select()
+            .from(users)
+            .where(eq(users.discourseUsername, ifcUsername))
+            .get();
+
+          if (existingUser) {
+            throw new APIError('BAD_REQUEST', {
+              message: 'This IFC username is already registered',
+            });
+          }
+
+          // Enforce pilot callsign range at signup (staff roles are not present yet).
           if (typeof dbUser.callsign === 'number') {
             const airlineData = await db
               .select({
@@ -130,6 +142,13 @@ export const auth = betterAuth({
               });
             }
           }
+
+          return {
+            data: {
+              ...user,
+              discourseUsername: ifcUsername,
+            },
+          };
         },
         after: async (user) => {
           try {
@@ -162,7 +181,7 @@ export const auth = betterAuth({
               );
             }
           } catch {
-            // Log error but don't fail the signup process
+            // Log error but don't fail the signup process.
           }
         },
       },
