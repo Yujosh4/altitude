@@ -41,7 +41,7 @@ export const auth = betterAuth({
       },
       discourseUsername: {
         type: 'string',
-        required: false,
+        required: true,
         input: true,
       },
     },
