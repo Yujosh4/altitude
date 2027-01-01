@@ -288,105 +288,187 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
 
   return (
     <>
+      {/* USAF68 ACARS access */}
       <div className="mb-6">
         <Button
           type="button"
           variant="outline"
           onClick={openACARS}
           disabled={isLoadingFlights}
+          className="border-slate-600 bg-slate-900 text-slate-100 hover:border-sky-500 hover:bg-slate-800 hover:text-white"
         >
-          <Plane className="mr-2 h-4 w-4" />
-          {isLoadingFlights ? 'Loading ACARS...' : 'ACARS Flight History'}
+          <Plane className="mr-2 h-4 w-4 text-sky-400" />
+          {isLoadingFlights
+            ? 'ACCESSING FLIGHT RECORDS...'
+            : 'USAF68 // MISSION RECORDS'}
         </Button>
       </div>
 
+      {/* USAF68 Mission Flight Records */}
       <Dialog open={acarsOpen} onOpenChange={setAcarsOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>ACARS Flight History</DialogTitle>
-            <DialogDescription>
-              Your completed Infinite Flight flights. These details are
-              read-only; enter your PIREP information manually.
+        <DialogContent className="max-h-[85vh] overflow-y-auto border-slate-700 bg-slate-950 text-slate-100 sm:max-w-3xl">
+          <DialogHeader className="border-b border-slate-800 pb-4">
+            <div className="mb-2 flex items-center gap-2">
+              <div className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span className="font-mono text-xs tracking-[0.2em] text-emerald-400">
+                USAF68 // FLIGHT OPERATIONS
+              </span>
+            </div>
+
+            <DialogTitle className="font-mono text-xl font-bold tracking-wide text-slate-100">
+              MISSION FLIGHT RECORDS
+            </DialogTitle>
+
+            <DialogDescription className="text-sm text-slate-400">
+              Infinite Flight operational history. Records are read-only.
+              Enter your PIREP information manually.
             </DialogDescription>
           </DialogHeader>
 
           {!hasLoadedFlights && isLoadingFlights ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
-              Loading your flight history...
+            <div className="flex flex-col items-center gap-3 py-12 text-center">
+              <Plane className="h-7 w-7 animate-pulse text-sky-400" />
+              <p className="font-mono text-sm tracking-wider text-slate-300">
+                RETRIEVING MISSION RECORDS...
+              </p>
+              <p className="text-xs text-slate-500">
+                Connecting to Infinite Flight data
+              </p>
             </div>
           ) : hasLoadedFlights && flights.length === 0 ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
-              No flights were found. Make sure your Infinite Flight account is
-              linked and that you have completed flights.
+            <div className="rounded-md border border-slate-800 bg-slate-900/70 px-4 py-10 text-center">
+              <Plane className="mx-auto mb-3 h-7 w-7 text-slate-500" />
+              <p className="font-mono text-sm tracking-wider text-slate-300">
+                NO FLIGHT RECORDS FOUND
+              </p>
+              <p className="mt-2 text-xs text-slate-500">
+                Verify that your Infinite Flight account is linked and that
+                completed flights are available.
+              </p>
             </div>
           ) : (
             <div className="space-y-3">
-              {flights.map((flight) => (
-                <div key={flight.id} className="rounded-lg border p-4">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 font-semibold">
-                      <Plane className="h-4 w-4" />
-                      {flight.originAirport || 'Unknown'} →{' '}
-                      {flight.destinationAirport || 'Unknown'}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <span className="font-mono text-xs tracking-widest text-slate-400">
+                  FLIGHT RECORD DATABASE
+                </span>
+                <span className="font-mono text-xs text-emerald-400">
+                  {flights.length} RECORD{flights.length === 1 ? '' : 'S'} LOADED
+                </span>
+              </div>
+
+              {flights.map((flight, index) => (
+                <div
+                  key={flight.id}
+                  className="overflow-hidden rounded-md border border-slate-700 bg-slate-900/80"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 bg-slate-800/70 px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-sm border border-sky-900 bg-sky-950/70">
+                        <Plane className="h-4 w-4 text-sky-400" />
+                      </div>
+
+                      <div>
+                        <p className="font-mono text-xs tracking-widest text-slate-500">
+                          FLIGHT RECORD {String(index + 1).padStart(3, '0')}
+                        </p>
+                        <p className="text-base font-bold tracking-wide text-slate-100">
+                          {flight.originAirport || 'UNKNOWN'}{' '}
+                          <span className="text-sky-400">→</span>{' '}
+                          {flight.destinationAirport || 'UNKNOWN'}
+                        </p>
+                      </div>
                     </div>
-                    <span className="text-xs text-muted-foreground">
-                      {flight.callsign || 'No callsign'}
-                    </span>
+
+                    <div className="rounded-sm border border-slate-600 bg-slate-950 px-3 py-1.5">
+                      <p className="font-mono text-[10px] tracking-widest text-slate-500">
+                        CALLSIGN
+                      </p>
+                      <p className="font-mono text-sm font-semibold text-amber-300">
+                        {flight.callsign || 'UNASSIGNED'}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
-                    <div>
-                      <span className="text-muted-foreground">Aircraft</span>
-                      <p className="font-medium">
+                  <div className="grid grid-cols-1 gap-px bg-slate-800 sm:grid-cols-2">
+                    <div className="bg-slate-900 px-4 py-3">
+                      <p className="mb-1 font-mono text-[10px] tracking-widest text-slate-500">
+                        AIRCRAFT TYPE
+                      </p>
+                      <p className="text-sm font-medium text-slate-200">
                         {flight.aircraftName || 'Aircraft unavailable'}
                       </p>
                     </div>
 
-                    <div>
-                      <span className="text-muted-foreground">Livery</span>
-                      <p className="font-medium">
+                    <div className="bg-slate-900 px-4 py-3">
+                      <p className="mb-1 font-mono text-[10px] tracking-widest text-slate-500">
+                        LIVERY
+                      </p>
+                      <p className="text-sm font-medium text-slate-200">
                         {flight.liveryName || 'Livery unavailable'}
                       </p>
                     </div>
 
-                    <div>
-                      <span className="text-muted-foreground">
-                        Flight duration
-                      </span>
-                      <p className="font-medium">
+                    <div className="bg-slate-900 px-4 py-3">
+                      <p className="mb-1 font-mono text-[10px] tracking-widest text-slate-500">
+                        MISSION DURATION
+                      </p>
+                      <p className="font-mono text-sm font-semibold text-emerald-400">
                         {formatFlightDuration(flight.totalTime)}
                       </p>
                     </div>
 
-                    <div>
-                      <span className="text-muted-foreground">Landings</span>
-                      <p className="font-medium">{flight.landingCount}</p>
+                    <div className="bg-slate-900 px-4 py-3">
+                      <p className="mb-1 font-mono text-[10px] tracking-widest text-slate-500">
+                        LANDINGS
+                      </p>
+                      <p className="font-mono text-sm font-semibold text-slate-200">
+                        {flight.landingCount}
+                      </p>
                     </div>
 
-                    <div>
-                      <span className="text-muted-foreground">Flight date</span>
-                      <p className="font-medium">
+                    <div className="bg-slate-900 px-4 py-3">
+                      <p className="mb-1 font-mono text-[10px] tracking-widest text-slate-500">
+                        MISSION DATE
+                      </p>
+                      <p className="text-sm font-medium text-slate-200">
                         {new Date(flight.created).toLocaleString()}
                       </p>
                     </div>
 
-                    <div>
-                      <span className="text-muted-foreground">Server</span>
-                      <p className="font-medium">{flight.server}</p>
+                    <div className="bg-slate-900 px-4 py-3">
+                      <p className="mb-1 font-mono text-[10px] tracking-widest text-slate-500">
+                        OPERATIONS SERVER
+                      </p>
+                      <p className="text-sm font-medium text-slate-200">
+                        {flight.server}
+                      </p>
                     </div>
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-700 bg-slate-950/70 px-4 py-2">
+                    <span className="font-mono text-[10px] tracking-widest text-slate-500">
+                      USAF68 // ACARS
+                    </span>
+                    <span className="font-mono text-[10px] tracking-widest text-emerald-500">
+                      READ ONLY
+                    </span>
                   </div>
                 </div>
               ))}
 
               {hasMoreFlights && (
-                <div className="flex justify-center pt-3">
+                <div className="flex justify-center border-t border-slate-800 pt-4">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => loadFlights({ page: currentPage + 1 })}
                     disabled={isLoadingFlights}
+                    className="border-slate-600 bg-slate-900 font-mono text-xs tracking-wider text-slate-200 hover:border-sky-500 hover:bg-slate-800 hover:text-white"
                   >
-                    {isLoadingFlights ? 'Loading...' : 'Load More Flights'}
+                    {isLoadingFlights
+                      ? 'RETRIEVING RECORDS...'
+                      : 'LOAD ADDITIONAL RECORDS'}
                   </Button>
                 </div>
               )}
