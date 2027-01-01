@@ -220,6 +220,104 @@ export interface IFSessionInfo {
   maximumAppVersion: string | null;
 }
 
+export interface IFUserFlight {
+  id: string;
+  created: string;
+  userId: string;
+  aircraftId: string;
+  liveryId: string;
+  callsign: string;
+  server: string;
+  dayTime: number;
+  nightTime: number;
+  totalTime: number;
+  landingCount: number;
+  originAirport: string | null;
+  destinationAirport: string | null;
+  xp: number;
+  fuelUsedKg: number | null;
+  worldType: number;
+}
+
+export interface IFUserFlightsResponse {
+  errorCode: number;
+  result: {
+    pageIndex: number;
+    totalPages: number;
+    totalCount: number;
+    hasPreviousPage: boolean;
+    hasNextPage: boolean;
+    data: IFUserFlight[];
+  };
+}
+
+// Infinite Flight user endpoints must not be requested more often than
+// once every five minutes. Cached responses expire after one hour.
+const IF_USER_FLIGHTS_CACHE_TTL_MS = 60 * 60 * 1000;
+
+const ifUserFlightsCache = new Map<
+  string,
+  { data: IFUserFlightsResponse['result']; timestamp: number }
+>();
+
+export async function getIFUserFlightsById(
+  userId: string,
+  page = 1
+): Promise<IFUserFlightsResponse['result']> {
+  if (!Number.isInteger(page) || page < 1) {
+    throw new Error('Invalid flight history page');
+  }
+
+  const cacheKey = `${userId}:${page}`;
+  const cached = ifUserFlightsCache.get(cacheKey);
+
+  if (
+    cached &&
+    Date.now() - cached.timestamp < IF_USER_FLIGHTS_CACHE_TTL_MS
+  ) {
+    return cached.data;
+  }
+
+  const airlineData = await db.select().from(airline).get();
+
+  if (!airlineData?.infiniteFlightApiKey) {
+    throw new Error('Infinite Flight API key not configured');
+  }
+
+  const apiKey = decrypt(airlineData.infiniteFlightApiKey);
+  const url = `https://api.infiniteflight.com/public/v2/users/${encodeURIComponent(
+    userId
+  )}/flights?page=${page}`;
+
+  const response = await fetch(url, {
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+    },
+    cache: 'no-store',
+  });
+
+  if (!response.ok) {
+    throw new Error(`Infinite Flight API error (${response.status})`);
+  }
+
+  const data: IFUserFlightsResponse = await response.json();
+
+  if (data.errorCode !== 0) {
+    throw new Error(`Infinite Flight API error (${data.errorCode})`);
+  }
+
+  if (!data.result || !Array.isArray(data.result.data)) {
+    throw new Error('Invalid Infinite Flight flight history response');
+  }
+
+  ifUserFlightsCache.set(cacheKey, {
+    data: data.result,
+    timestamp: Date.now(),
+  });
+
+  return data.result;
+}
+
 let ifLiveriesCache: {
   data: LiveriesResponse;
   timestamp: number;
