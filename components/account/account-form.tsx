@@ -3,12 +3,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { HelpCircle } from 'lucide-react';
 import { useAction } from 'next-safe-action/hooks';
+import { useState } from 'react';
 import type { Resolver } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
 
 import { updateAccountAction } from '@/actions/account/update-account';
+import { syncUserStatsAction } from '@/actions/infiniteflight/sync-user-stats';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -27,6 +29,7 @@ import {
 import { useSession } from '@/lib/auth-client';
 import { formatFullCallsign } from '@/lib/utils';
 import { discordUsernameRegex } from '@/lib/validation/account';
+import type { UserStats } from '@/types/if';
 
 import { DangerZone } from './danger-zone';
 import { PasswordForm } from './password-form';
@@ -94,8 +97,17 @@ interface AccountFormProps {
   airlineCallsign?: string;
 }
 
+function formatFlightTime(seconds: number) {
+  const totalMinutes = Math.floor(seconds / 60);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+
+  return `${hours}h ${minutes}m`;
+}
+
 export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
   const { refetch } = useSession();
+  const [stats, setStats] = useState<UserStats | null>(null);
 
   const { execute, isExecuting } = useAction(updateAccountAction, {
     onSuccess: async ({ data }) => {
@@ -108,6 +120,25 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
     },
     onError: ({ error }) => {
       toast.error(error.serverError || 'Failed to update account');
+    },
+  });
+
+  const {
+    execute: syncStats,
+    isExecuting: isSyncingStats,
+  } = useAction(syncUserStatsAction, {
+    onSuccess: ({ data }) => {
+      if (data) {
+        setStats(data);
+        toast.success('Infinite Flight statistics synced successfully');
+      } else {
+        toast.error('Unable to retrieve Infinite Flight statistics');
+      }
+    },
+    onError: ({ error }) => {
+      toast.error(
+        error.serverError || 'Failed to sync Infinite Flight statistics'
+      );
     },
   });
 
@@ -166,6 +197,7 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
         caching, you might not see the changes immediately, please wait for a
         few minutes and refresh the page.
       </p>
+
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormItem>
@@ -286,6 +318,81 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
           </Button>
         </form>
       </Form>
+
+      <div className="space-y-4 rounded-lg border p-4">
+        <div className="space-y-1">
+          <h3 className="text-lg font-semibold">Infinite Flight Statistics</h3>
+          <p className="text-sm text-muted-foreground">
+            Retrieve your latest statistics directly from Infinite Flight.
+          </p>
+        </div>
+
+        <div className="text-sm text-muted-foreground">
+          IFC Username: {user.discourseUsername || 'Not linked'}
+        </div>
+
+        <Button
+          type="button"
+          onClick={() => syncStats()}
+          disabled={!user.infiniteFlightId || isSyncingStats}
+        >
+          {isSyncingStats ? 'Syncing Statistics...' : 'Sync Statistics'}
+        </Button>
+
+        {!user.infiniteFlightId && (
+          <p className="text-sm text-muted-foreground">
+            Link your Infinite Flight Community username above and save your
+            changes before syncing.
+          </p>
+        )}
+
+        {stats && (
+          <div className="grid grid-cols-2 gap-3 pt-2 sm:grid-cols-3">
+            {[
+              { label: 'XP', value: stats.xp.toLocaleString() },
+              { label: 'Grade', value: String(stats.grade) },
+              {
+                label: 'Flight Time',
+                value: formatFlightTime(stats.flightTime),
+              },
+              {
+                label: 'Landings',
+                value: stats.landingCount.toLocaleString(),
+              },
+              {
+                label: 'Online Flights',
+                value: stats.onlineFlights.toLocaleString(),
+              },
+              {
+                label: 'ATC Operations',
+                value: stats.atcOperations.toLocaleString(),
+              },
+              {
+                label: 'Violations',
+                value: stats.violations.toLocaleString(),
+              },
+              {
+                label: 'ATC Rank',
+                value:
+                  stats.atcRank === null ? 'N/A' : String(stats.atcRank),
+              },
+              {
+                label: 'Virtual Organization',
+                value: stats.virtualOrganization || 'None',
+              },
+            ].map((item) => (
+              <div
+                key={item.label}
+                className="rounded-md bg-muted/50 p-3"
+              >
+                <p className="text-xs text-muted-foreground">{item.label}</p>
+                <p className="font-semibold break-words">{item.value}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       <PasswordForm />
       <DangerZone userName={user.name} />
     </div>
