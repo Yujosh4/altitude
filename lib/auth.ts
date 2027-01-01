@@ -51,7 +51,6 @@ export const auth = betterAuth({
       beforeDelete: async (user: User) => {
         // Prevent deletion of accounts that have the "owner" or "admin" roles.
         const dbUser = user as User & { role?: string | string[] | null };
-
         const hasProtectedRole = Array.isArray(dbUser.role)
           ? dbUser.role?.includes?.(OWNER_ROLE) ||
             dbUser.role?.includes?.(ADMIN_ROLE)
