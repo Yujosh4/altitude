@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -103,6 +104,8 @@ interface ACARSFlight {
   created: string;
   aircraftId: string;
   liveryId: string | null;
+  aircraftName: string | null;
+  liveryName: string | null;
   callsign: string;
   server: string;
   totalTime: number;
@@ -112,10 +115,12 @@ interface ACARSFlight {
 }
 
 function formatFlightDuration(totalMinutes: number) {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
+  const totalSeconds = Math.round(totalMinutes * 60);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
 
-  return `${hours}h ${minutes}m`;
+  return `${hours}h ${minutes}m ${seconds}s`;
 }
 
 export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
@@ -313,14 +318,16 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
 
                   <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                     <div>
-                      <span className="text-muted-foreground">Aircraft ID</span>
-                      <p className="font-medium">{flight.aircraftId}</p>
+                      <span className="text-muted-foreground">Aircraft</span>
+                      <p className="font-medium">
+                        {flight.aircraftName || 'Aircraft unavailable'}
+                      </p>
                     </div>
 
                     <div>
-                      <span className="text-muted-foreground">Livery ID</span>
+                      <span className="text-muted-foreground">Livery</span>
                       <p className="font-medium">
-                        {flight.liveryId || 'Not available'}
+                        {flight.liveryName || 'Livery unavailable'}
                       </p>
                     </div>
 
