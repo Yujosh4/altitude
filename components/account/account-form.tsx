@@ -128,6 +128,7 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
     {
       onSuccess: ({ data }) => {
         if (data) {
+          console.log('Infinite Flight flightTime:', data.flightTime);
           setStats(data);
           toast.success('Infinite Flight statistics synced successfully');
         } else {
