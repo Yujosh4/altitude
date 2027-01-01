@@ -208,24 +208,12 @@ export async function getIFLiveries(): Promise<LiveriesResponse> {
   }
 }
 
-export interface IFSessionInfo {
-  maxUsers: number;
-  id: string;
-  name: string;
-  userCount: number;
-  type: number;
-  worldType: number;
-  minimumGradeLevel: number;
-  minimumAppVersion: string | null;
-  maximumAppVersion: string | null;
-}
-
 export interface IFUserFlight {
   id: string;
   created: string;
   userId: string;
   aircraftId: string;
-  liveryId: string;
+  liveryId: string | null;
   callsign: string;
   server: string;
   dayTime: number;
@@ -251,8 +239,7 @@ export interface IFUserFlightsResponse {
   };
 }
 
-// Infinite Flight user endpoints must not be requested more often than
-// once every five minutes. Cached responses expire after one hour.
+// Cache flight-history responses in memory for up to one hour.
 const IF_USER_FLIGHTS_CACHE_TTL_MS = 60 * 60 * 1000;
 
 const ifUserFlightsCache = new Map<
@@ -271,10 +258,7 @@ export async function getIFUserFlightsById(
   const cacheKey = `${userId}:${page}`;
   const cached = ifUserFlightsCache.get(cacheKey);
 
-  if (
-    cached &&
-    Date.now() - cached.timestamp < IF_USER_FLIGHTS_CACHE_TTL_MS
-  ) {
+  if (cached && Date.now() - cached.timestamp < IF_USER_FLIGHTS_CACHE_TTL_MS) {
     return cached.data;
   }
 
@@ -316,6 +300,18 @@ export async function getIFUserFlightsById(
   });
 
   return data.result;
+}
+
+export interface IFSessionInfo {
+  maxUsers: number;
+  id: string;
+  name: string;
+  userCount: number;
+  type: number;
+  worldType: number;
+  minimumGradeLevel: number;
+  minimumAppVersion: string | null;
+  maximumAppVersion: string | null;
 }
 
 let ifLiveriesCache: {
