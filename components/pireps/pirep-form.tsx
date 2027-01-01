@@ -195,10 +195,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
           if (data.pageIndex === 1) {
             setFlights(data.data);
           } else {
-            setFlights((previousFlights) => [
-              ...previousFlights,
-              ...data.data,
-            ]);
+            setFlights((previousFlights) => [...previousFlights, ...data.data]);
           }
 
           setCurrentPage(data.pageIndex);
@@ -389,9 +386,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                     onClick={() => loadFlights({ page: currentPage + 1 })}
                     disabled={isLoadingFlights}
                   >
-                    {isLoadingFlights
-                      ? 'Loading...'
-                      : 'Load More Flights'}
+                    {isLoadingFlights ? 'Loading...' : 'Load More Flights'}
                   </Button>
                 </div>
               )}
