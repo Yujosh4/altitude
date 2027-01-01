@@ -97,12 +97,11 @@ interface AccountFormProps {
   airlineCallsign?: string;
 }
 
-function formatFlightTime(seconds: number) {
-  const totalMinutes = Math.floor(seconds / 60);
+function formatFlightTime(totalMinutes: number) {
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
 
-  return `${hours}h ${minutes}m`;
+  return `${hours.toLocaleString()}h ${minutes}m`;
 }
 
 export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
@@ -128,7 +127,6 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
     {
       onSuccess: ({ data }) => {
         if (data) {
-          console.log('Infinite Flight flightTime:', data.flightTime);
           setStats(data);
           toast.success('Infinite Flight statistics synced successfully');
         } else {
