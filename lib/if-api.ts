@@ -12,15 +12,10 @@ const ifUserStatsCache = new Map<
   { data: UserStats; timestamp: number }
 >();
 
-export async function getIFUserStatsById(
-  userId: string
-): Promise<UserStats> {
+export async function getIFUserStatsById(userId: string): Promise<UserStats> {
   const cached = ifUserStatsCache.get(userId);
 
-  if (
-    cached &&
-    Date.now() - cached.timestamp < IF_USER_STATS_CACHE_TTL_MS
-  ) {
+  if (cached && Date.now() - cached.timestamp < IF_USER_STATS_CACHE_TTL_MS) {
     return cached.data;
   }
 
