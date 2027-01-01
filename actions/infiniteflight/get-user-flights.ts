@@ -1,6 +1,7 @@
 'use server';
 
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 
 import { db } from '@/db';
 import { users } from '@/db/schema';
@@ -10,8 +11,13 @@ import {
 } from '@/lib/if-api';
 import { authActionClient } from '@/lib/safe-action';
 
-export const getUserFlightsAction = authActionClient.action(
-  async ({ ctx: { userId } }) => {
+export const getUserFlightsAction = authActionClient
+  .inputSchema(
+    z.object({
+      page: z.number().int().min(1).default(1),
+    })
+  )
+  .action(async ({ parsedInput, ctx: { userId } }) => {
     const user = await db
       .select({
         infiniteFlightId: users.infiniteFlightId,
@@ -27,7 +33,7 @@ export const getUserFlightsAction = authActionClient.action(
     }
 
     const [flights, liveries] = await Promise.all([
-      getIFUserFlightsById(user.infiniteFlightId),
+      getIFUserFlightsById(user.infiniteFlightId, parsedInput.page),
       getIFLiveries(),
     ]);
 
@@ -66,5 +72,4 @@ export const getUserFlightsAction = authActionClient.action(
       ...flights,
       data: enrichedFlights,
     };
-  }
-);
+  });
