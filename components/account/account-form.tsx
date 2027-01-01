@@ -123,24 +123,24 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
     },
   });
 
-  const {
-    execute: syncStats,
-    isExecuting: isSyncingStats,
-  } = useAction(syncUserStatsAction, {
-    onSuccess: ({ data }) => {
-      if (data) {
-        setStats(data);
-        toast.success('Infinite Flight statistics synced successfully');
-      } else {
-        toast.error('Unable to retrieve Infinite Flight statistics');
-      }
-    },
-    onError: ({ error }) => {
-      toast.error(
-        error.serverError || 'Failed to sync Infinite Flight statistics'
-      );
-    },
-  });
+  const { execute: syncStats, isExecuting: isSyncingStats } = useAction(
+    syncUserStatsAction,
+    {
+      onSuccess: ({ data }) => {
+        if (data) {
+          setStats(data);
+          toast.success('Infinite Flight statistics synced successfully');
+        } else {
+          toast.error('Unable to retrieve Infinite Flight statistics');
+        }
+      },
+      onError: ({ error }) => {
+        toast.error(
+          error.serverError || 'Failed to sync Infinite Flight statistics'
+        );
+      },
+    }
+  );
 
   type FormValues = z.infer<typeof formSchema>;
   const form = useForm<FormValues>({
@@ -373,18 +373,14 @@ export function AccountForm({ user, airlineCallsign }: AccountFormProps) {
               },
               {
                 label: 'ATC Rank',
-                value:
-                  stats.atcRank === null ? 'N/A' : String(stats.atcRank),
+                value: stats.atcRank === null ? 'N/A' : String(stats.atcRank),
               },
               {
                 label: 'Virtual Organization',
                 value: stats.virtualOrganization || 'None',
               },
             ].map((item) => (
-              <div
-                key={item.label}
-                className="rounded-md bg-muted/50 p-3"
-              >
+              <div key={item.label} className="rounded-md bg-muted/50 p-3">
                 <p className="text-xs text-muted-foreground">{item.label}</p>
                 <p className="font-semibold break-words">{item.value}</p>
               </div>
