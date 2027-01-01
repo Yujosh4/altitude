@@ -1,6 +1,6 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
+import { zodResolver } from '@hookform/resolvers/zod';
 import {
   CalendarIcon,
   Clock,
@@ -12,25 +12,25 @@ import {
   PlaneTakeoff,
   Star,
   Users,
-} from "lucide-react";
-import { useAction } from "next-safe-action/hooks";
-import { parseAsInteger, parseAsString, useQueryState } from "nuqs";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { z } from "zod";
+} from 'lucide-react';
+import { useAction } from 'next-safe-action/hooks';
+import { parseAsInteger, parseAsString, useQueryState } from 'nuqs';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
 
-import { getUserFlightsAction } from "@/actions/infiniteflight/get-user-flights";
-import { createPirepAction } from "@/actions/pireps/create-pirep";
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
+import { getUserFlightsAction } from '@/actions/infiniteflight/get-user-flights';
+import { createPirepAction } from '@/actions/pireps/create-pirep';
+import { Button } from '@/components/ui/button';
+import { Calendar } from '@/components/ui/calendar';
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Form,
   FormControl,
@@ -38,32 +38,32 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
+} from '@/components/ui/popover';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { MAX_CARGO_KG, MAX_FUEL_KG, MAX_PASSENGERS } from "@/lib/constants";
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { MAX_CARGO_KG, MAX_FUEL_KG, MAX_PASSENGERS } from '@/lib/constants';
 import {
   type ActionErrorResponse,
   extractActionErrorMessage,
-} from "@/lib/error-handler";
-import { cn } from "@/lib/utils";
+} from '@/lib/error-handler';
+import { cn } from '@/lib/utils';
 
 const pirepFormSchema = z.object({
   flightNumber: z
     .string()
-    .min(3, "Flight number must be at least 3 characters."),
+    .min(3, 'Flight number must be at least 3 characters.'),
   date: z.date().refine((date) => {
     const now = new Date();
     const tomorrow = new Date(now);
@@ -71,18 +71,18 @@ const pirepFormSchema = z.object({
     tomorrow.setHours(23, 59, 59, 999);
 
     return date <= tomorrow;
-  }, "Flight date cannot be more than one day in the future"),
+  }, 'Flight date cannot be more than one day in the future'),
   departureIcao: z
     .string()
-    .length(4, "ICAO code must be exactly 4 letters.")
-    .regex(/^[A-Z]{4}$/, "ICAO code must contain only uppercase letters."),
+    .length(4, 'ICAO code must be exactly 4 letters.')
+    .regex(/^[A-Z]{4}$/, 'ICAO code must contain only uppercase letters.'),
   arrivalIcao: z
     .string()
-    .length(4, "ICAO code must be exactly 4 letters.")
-    .regex(/^[A-Z]{4}$/, "ICAO code must contain only uppercase letters."),
+    .length(4, 'ICAO code must be exactly 4 letters.')
+    .regex(/^[A-Z]{4}$/, 'ICAO code must contain only uppercase letters.'),
   flightTimeHours: z.union([z.number().min(0), z.nan()]),
   flightTimeMinutes: z.union([z.number().min(0).max(59), z.nan()]),
-  aircraftId: z.string().min(1, "Please select an aircraft."),
+  aircraftId: z.string().min(1, 'Please select an aircraft.'),
   cargo: z.union([z.number().min(0), z.nan()]),
   fuelBurned: z.union([z.number().min(0), z.nan()]),
   passengers: z.union([z.number().min(0), z.nan()]),
@@ -123,15 +123,15 @@ function formatFlightDuration(totalMinutes: number) {
 }
 
 export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
-  const [flightNumber] = useQueryState("flightNumber", parseAsString);
-  const [departureIcao] = useQueryState("departureIcao", parseAsString);
-  const [arrivalIcao] = useQueryState("arrivalIcao", parseAsString);
-  const [flightTimeHours] = useQueryState("flightTimeHours", parseAsInteger);
+  const [flightNumber] = useQueryState('flightNumber', parseAsString);
+  const [departureIcao] = useQueryState('departureIcao', parseAsString);
+  const [arrivalIcao] = useQueryState('arrivalIcao', parseAsString);
+  const [flightTimeHours] = useQueryState('flightTimeHours', parseAsInteger);
   const [flightTimeMinutes] = useQueryState(
-    "flightTimeMinutes",
-    parseAsInteger,
+    'flightTimeMinutes',
+    parseAsInteger
   );
-  const [aircraftId] = useQueryState("aircraftId", parseAsString);
+  const [aircraftId] = useQueryState('aircraftId', parseAsString);
 
   const [acarsOpen, setAcarsOpen] = useState(false);
   const [flights, setFlights] = useState<ACARSFlight[]>([]);
@@ -142,40 +142,40 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
   const form = useForm<PirepFormValues>({
     resolver: zodResolver(pirepFormSchema),
     defaultValues: {
-      flightNumber: "",
-      departureIcao: "",
-      arrivalIcao: "",
+      flightNumber: '',
+      departureIcao: '',
+      arrivalIcao: '',
       flightTimeHours: Number.NaN,
       flightTimeMinutes: Number.NaN,
       cargo: Number.NaN,
       fuelBurned: Number.NaN,
       passengers: Number.NaN,
-      comments: "",
+      comments: '',
     },
   });
 
   useEffect(() => {
     if (flightNumber) {
-      form.setValue("flightNumber", flightNumber);
+      form.setValue('flightNumber', flightNumber);
     }
     if (departureIcao) {
-      form.setValue("departureIcao", departureIcao);
+      form.setValue('departureIcao', departureIcao);
     }
     if (arrivalIcao) {
-      form.setValue("arrivalIcao", arrivalIcao);
+      form.setValue('arrivalIcao', arrivalIcao);
     }
     if (flightTimeHours !== null) {
-      form.setValue("flightTimeHours", flightTimeHours);
+      form.setValue('flightTimeHours', flightTimeHours);
     }
     if (flightTimeMinutes !== null) {
-      form.setValue("flightTimeMinutes", flightTimeMinutes);
+      form.setValue('flightTimeMinutes', flightTimeMinutes);
     }
     if (aircraftId) {
-      form.setValue("aircraftId", aircraftId);
+      form.setValue('aircraftId', aircraftId);
     }
 
-    if (!form.getValues("date")) {
-      form.setValue("date", new Date());
+    if (!form.getValues('date')) {
+      form.setValue('date', new Date());
     }
   }, [
     flightNumber,
@@ -210,13 +210,13 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
       onError: (errorResponse) => {
         const errorMessage = extractActionErrorMessage(
           errorResponse as ActionErrorResponse,
-          "Failed to load Infinite Flight history",
+          'Failed to load Infinite Flight history'
         );
 
         setHasLoadedFlights(true);
         toast.error(errorMessage);
       },
-    },
+    }
   );
 
   function openACARS() {
@@ -231,7 +231,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
   const { execute, isPending } = useAction(createPirepAction, {
     onSuccess: ({ data }) => {
       if (data?.success) {
-        toast.success(data.message ?? "PIREP created successfully!");
+        toast.success(data.message ?? 'PIREP created successfully!');
         form.reset();
         return;
       }
@@ -239,13 +239,13 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
         toast.error(String(data.error));
         return;
       }
-      toast.success("PIREP created successfully!");
+      toast.success('PIREP created successfully!');
       form.reset();
     },
     onError: (errorResponse) => {
       const errorMessage = extractActionErrorMessage(
         errorResponse as ActionErrorResponse,
-        "Failed to create PIREP",
+        'Failed to create PIREP'
       );
       toast.error(errorMessage);
     },
@@ -256,7 +256,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
       Number.isNaN(data.flightTimeHours) ||
       Number.isNaN(data.flightTimeMinutes)
     ) {
-      toast.error("Please enter flight time (hours and minutes)");
+      toast.error('Please enter flight time (hours and minutes)');
       return;
     }
 
@@ -278,13 +278,13 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
       fuelBurned: Number.isNaN(data.fuelBurned) ? 0 : data.fuelBurned,
       passengers: Number.isNaN(data.passengers) ? 0 : data.passengers,
       multiplierId:
-        data.multiplierId === "none" ? undefined : data.multiplierId,
+        data.multiplierId === 'none' ? undefined : data.multiplierId,
       aircraftId: data.aircraftId,
       comments: data.comments,
     });
   }
 
-  const commentsValue = form.watch("comments") || "";
+  const commentsValue = form.watch('comments') || '';
 
   return (
     <>
@@ -299,8 +299,8 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
         >
           <Plane className="mr-2 h-4 w-4 text-sky-400" />
           {isLoadingFlights
-            ? "ACCESSING FLIGHT RECORDS..."
-            : "USAF68 // MISSION RECORDS"}
+            ? 'ACCESSING FLIGHT RECORDS...'
+            : 'USAF68 // MISSION RECORDS'}
         </Button>
       </div>
 
@@ -353,7 +353,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                   FLIGHT RECORD DATABASE
                 </span>
                 <span className="font-mono text-xs text-emerald-400">
-                  {flights.length} RECORD{flights.length === 1 ? "" : "S"}{" "}
+                  {flights.length} RECORD{flights.length === 1 ? '' : 'S'}{' '}
                   LOADED
                 </span>
               </div>
@@ -371,12 +371,12 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
 
                       <div>
                         <p className="font-mono text-xs tracking-widest text-slate-500">
-                          FLIGHT RECORD {String(index + 1).padStart(3, "0")}
+                          FLIGHT RECORD {String(index + 1).padStart(3, '0')}
                         </p>
                         <p className="text-base font-bold tracking-wide text-slate-100">
-                          {flight.originAirport || "UNKNOWN"}{" "}
-                          <span className="text-sky-400">→</span>{" "}
-                          {flight.destinationAirport || "UNKNOWN"}
+                          {flight.originAirport || 'UNKNOWN'}{' '}
+                          <span className="text-sky-400">→</span>{' '}
+                          {flight.destinationAirport || 'UNKNOWN'}
                         </p>
                       </div>
                     </div>
@@ -386,7 +386,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         CALLSIGN
                       </p>
                       <p className="font-mono text-sm font-semibold text-amber-300">
-                        {flight.callsign || "UNASSIGNED"}
+                        {flight.callsign || 'UNASSIGNED'}
                       </p>
                     </div>
                   </div>
@@ -397,7 +397,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         AIRCRAFT TYPE
                       </p>
                       <p className="text-sm font-medium text-slate-200">
-                        {flight.aircraftName || "Aircraft unavailable"}
+                        {flight.aircraftName || 'Aircraft unavailable'}
                       </p>
                     </div>
 
@@ -406,7 +406,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         LIVERY
                       </p>
                       <p className="text-sm font-medium text-slate-200">
-                        {flight.liveryName || "Livery unavailable"}
+                        {flight.liveryName || 'Livery unavailable'}
                       </p>
                     </div>
 
@@ -468,8 +468,8 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                     className="border-slate-600 bg-slate-900 font-mono text-xs tracking-wider text-slate-200 hover:border-sky-500 hover:bg-slate-800 hover:text-white"
                   >
                     {isLoadingFlights
-                      ? "RETRIEVING RECORDS..."
-                      : "LOAD ADDITIONAL RECORDS"}
+                      ? 'RETRIEVING RECORDS...'
+                      : 'LOAD ADDITIONAL RECORDS'}
                   </Button>
                 </div>
               )}
@@ -523,15 +523,15 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                       <FormControl>
                         <Button
                           className={cn(
-                            "pl-3 text-left font-normal",
-                            !field.value && "text-muted-foreground",
+                            'pl-3 text-left font-normal',
+                            !field.value && 'text-muted-foreground'
                           )}
-                          variant={"outline"}
+                          variant={'outline'}
                         >
                           {field.value ? (
-                            new Date(field.value).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
+                            new Date(field.value).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
                             })
                           ) : (
                             <span>Pick a date</span>
@@ -579,7 +579,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                       maxLength={4}
                       onChange={(e) => {
                         const value = e.target.value
-                          .replace(/[^A-Za-z]/g, "")
+                          .replace(/[^A-Za-z]/g, '')
                           .toUpperCase();
                         field.onChange(value);
                       }}
@@ -606,7 +606,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                       maxLength={4}
                       onChange={(e) => {
                         const value = e.target.value
-                          .replace(/[^A-Za-z]/g, "")
+                          .replace(/[^A-Za-z]/g, '')
                           .toUpperCase();
                         field.onChange(value);
                       }}
@@ -637,26 +637,26 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         field.value === undefined ||
                         field.value === null ||
                         Number.isNaN(field.value as number)
-                          ? ""
+                          ? ''
                           : (field.value as number)
                       }
                       onKeyDown={(e) => {
                         if (
-                          e.key === "-" ||
-                          e.key === "+" ||
-                          e.key === "e" ||
-                          e.key === "."
+                          e.key === '-' ||
+                          e.key === '+' ||
+                          e.key === 'e' ||
+                          e.key === '.'
                         ) {
                           e.preventDefault();
                         }
                       }}
                       onChange={(e) => {
                         const val = e.target.value;
-                        if (val === "") {
+                        if (val === '') {
                           field.onChange(Number.NaN);
                           return;
                         }
-                        const value = val.replace(/[^0-9]/g, "");
+                        const value = val.replace(/[^0-9]/g, '');
                         if (value.length <= 2) {
                           field.onChange(value ? Number(value) : Number.NaN);
                         }
@@ -689,26 +689,26 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         field.value === undefined ||
                         field.value === null ||
                         Number.isNaN(field.value as number)
-                          ? ""
+                          ? ''
                           : (field.value as number)
                       }
                       onKeyDown={(e) => {
                         if (
-                          e.key === "-" ||
-                          e.key === "+" ||
-                          e.key === "e" ||
-                          e.key === "."
+                          e.key === '-' ||
+                          e.key === '+' ||
+                          e.key === 'e' ||
+                          e.key === '.'
                         ) {
                           e.preventDefault();
                         }
                       }}
                       onChange={(e) => {
                         const val = e.target.value;
-                        if (val === "") {
+                        if (val === '') {
                           field.onChange(Number.NaN);
                           return;
                         }
-                        let value = val.replace(/[^0-9]/g, "");
+                        let value = val.replace(/[^0-9]/g, '');
                         if (value) {
                           value = Math.min(Number(value), 59).toString();
                           field.onChange(Number(value));
@@ -733,9 +733,9 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                     Aircraft *
                   </FormLabel>
                   <Select
-                    value={field.value || ""}
+                    value={field.value || ''}
                     onValueChange={field.onChange}
-                    key={field.value || "empty"}
+                    key={field.value || 'empty'}
                   >
                     <FormControl>
                       <SelectTrigger>
@@ -765,7 +765,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                     Multiplier
                   </FormLabel>
                   <Select
-                    value={field.value || ""}
+                    value={field.value || ''}
                     onValueChange={field.onChange}
                   >
                     <FormControl>
@@ -807,30 +807,30 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         field.value === undefined ||
                         field.value === null ||
                         Number.isNaN(field.value as number)
-                          ? ""
+                          ? ''
                           : (field.value as number)
                       }
                       onKeyDown={(e) => {
                         if (
-                          e.key === "-" ||
-                          e.key === "+" ||
-                          e.key === "e" ||
-                          e.key === "."
+                          e.key === '-' ||
+                          e.key === '+' ||
+                          e.key === 'e' ||
+                          e.key === '.'
                         ) {
                           e.preventDefault();
                         }
                       }}
                       onChange={(e) => {
                         const val = e.target.value;
-                        if (val === "") {
+                        if (val === '') {
                           field.onChange(Number.NaN);
                           return;
                         }
-                        let value = val.replace(/[^0-9]/g, "");
+                        let value = val.replace(/[^0-9]/g, '');
                         if (value) {
                           value = Math.min(
                             Number(value),
-                            MAX_CARGO_KG,
+                            MAX_CARGO_KG
                           ).toString();
                           field.onChange(Number(value));
                         } else {
@@ -864,30 +864,30 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         field.value === undefined ||
                         field.value === null ||
                         Number.isNaN(field.value as number)
-                          ? ""
+                          ? ''
                           : (field.value as number)
                       }
                       onKeyDown={(e) => {
                         if (
-                          e.key === "-" ||
-                          e.key === "+" ||
-                          e.key === "e" ||
-                          e.key === "."
+                          e.key === '-' ||
+                          e.key === '+' ||
+                          e.key === 'e' ||
+                          e.key === '.'
                         ) {
                           e.preventDefault();
                         }
                       }}
                       onChange={(e) => {
                         const val = e.target.value;
-                        if (val === "") {
+                        if (val === '') {
                           field.onChange(Number.NaN);
                           return;
                         }
-                        let value = val.replace(/[^0-9]/g, "");
+                        let value = val.replace(/[^0-9]/g, '');
                         if (value) {
                           value = Math.min(
                             Number(value),
-                            MAX_FUEL_KG,
+                            MAX_FUEL_KG
                           ).toString();
                           field.onChange(Number(value));
                         } else {
@@ -921,30 +921,30 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                         field.value === undefined ||
                         field.value === null ||
                         Number.isNaN(field.value as number)
-                          ? ""
+                          ? ''
                           : (field.value as number)
                       }
                       onKeyDown={(e) => {
                         if (
-                          e.key === "-" ||
-                          e.key === "+" ||
-                          e.key === "e" ||
-                          e.key === "."
+                          e.key === '-' ||
+                          e.key === '+' ||
+                          e.key === 'e' ||
+                          e.key === '.'
                         ) {
                           e.preventDefault();
                         }
                       }}
                       onChange={(e) => {
                         const val = e.target.value;
-                        if (val === "") {
+                        if (val === '') {
                           field.onChange(Number.NaN);
                           return;
                         }
-                        let value = val.replace(/[^0-9]/g, "");
+                        let value = val.replace(/[^0-9]/g, '');
                         if (value) {
                           value = Math.min(
                             Number(value),
-                            MAX_PASSENGERS,
+                            MAX_PASSENGERS
                           ).toString();
                           field.onChange(Number(value));
                         } else {
@@ -987,7 +987,7 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
           </div>
 
           <Button disabled={isPending} type="submit">
-            {isPending ? "Submitting..." : "Submit PIREP"}
+            {isPending ? 'Submitting...' : 'Submit PIREP'}
           </Button>
         </form>
       </Form>
