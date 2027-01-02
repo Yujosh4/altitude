@@ -283,7 +283,9 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
         shouldDirty: true,
       });
     } else {
-      toast.warning('Fuel used could not be filled automatically. Please enter it manually.');
+      toast.warning(
+        'Fuel used could not be filled automatically. Please enter it manually.'
+      );
     }
 
     const normalize = (value: string | null | undefined) =>
