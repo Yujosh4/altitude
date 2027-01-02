@@ -219,6 +219,87 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
     }
   );
 
+  function selectFlightForPirep(flight: ACARSFlight) {
+    const departure = flight.originAirport?.trim().toUpperCase() ?? '';
+    const arrival = flight.destinationAirport?.trim().toUpperCase() ?? '';
+
+    if (/^[A-Z]{4}$/.test(departure)) {
+      form.setValue('departureIcao', departure, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else {
+      toast.warning('Departure airport could not be filled automatically.');
+    }
+
+    if (/^[A-Z]{4}$/.test(arrival)) {
+      form.setValue('arrivalIcao', arrival, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else {
+      toast.warning('Arrival airport could not be filled automatically.');
+    }
+
+    const flightDate = new Date(flight.created);
+
+    if (!Number.isNaN(flightDate.getTime())) {
+      form.setValue('date', flightDate, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+
+    if (Number.isFinite(flight.totalTime) && flight.totalTime >= 0) {
+      const totalMinutes = Math.round(flight.totalTime);
+
+      form.setValue('flightTimeHours', Math.floor(totalMinutes / 60), {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+
+      form.setValue('flightTimeMinutes', totalMinutes % 60, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+
+    if (flight.callsign?.trim()) {
+      form.setValue('flightNumber', flight.callsign.trim().toUpperCase(), {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+
+    const normalize = (value: string | null | undefined) =>
+      value?.trim().toLowerCase() ?? '';
+
+    const matchingAircraft = aircraft.find(
+      (item) =>
+        normalize(item.name) === normalize(flight.aircraftName) &&
+        normalize(item.livery) === normalize(flight.liveryName)
+    );
+
+    if (matchingAircraft) {
+      form.setValue('aircraftId', matchingAircraft.id, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    }
+
+    setAcarsOpen(false);
+
+    if (matchingAircraft) {
+      toast.success(
+        'Flight information loaded. Please review the details before submitting.'
+      );
+    } else {
+      toast.success(
+        'Flight information loaded. Please select the correct USAF68 aircraft manually.'
+      );
+    }
+  }
+
   function openACARS() {
     setAcarsOpen(true);
     setCurrentPage(1);
@@ -320,8 +401,8 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
             </DialogTitle>
 
             <DialogDescription className="text-sm text-slate-400">
-              Infinite Flight operational history. Records are read-only. Enter
-              your PIREP information manually.
+              Select a flight record to automatically fill your PIREP form.
+              Review all information before submitting.
             </DialogDescription>
           </DialogHeader>
 
@@ -361,7 +442,17 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
               {flights.map((flight, index) => (
                 <div
                   key={flight.id}
-                  className="overflow-hidden rounded-md border border-slate-700 bg-slate-900/80"
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Select flight ${flight.originAirport || 'unknown'} to ${flight.destinationAirport || 'unknown'}`}
+                  onClick={() => selectFlightForPirep(flight)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      selectFlightForPirep(flight);
+                    }
+                  }}
+                  className="cursor-pointer overflow-hidden rounded-md border border-slate-700 bg-slate-900/80 transition-colors hover:border-sky-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 bg-slate-800/70 px-4 py-3">
                     <div className="flex items-center gap-3">
@@ -451,8 +542,8 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
                     <span className="font-mono text-[10px] tracking-widest text-slate-500">
                       USAF68 // ACARS
                     </span>
-                    <span className="font-mono text-[10px] tracking-widest text-emerald-500">
-                      READ ONLY
+                    <span className="font-mono text-[10px] tracking-widest text-sky-400">
+                      SELECT TO AUTOFILL →
                     </span>
                   </div>
                 </div>
