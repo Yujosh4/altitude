@@ -108,6 +108,7 @@ interface ACARSFlight {
   callsign: string;
   server: string;
   totalTime: number;
+  fuelUsedKg: number | null;
   landingCount: number;
   originAirport: string | null;
   destinationAirport: string | null;
@@ -269,6 +270,20 @@ export function PirepForm({ aircraft, multipliers }: PirepFormProps) {
         shouldValidate: true,
         shouldDirty: true,
       });
+    }
+
+    if (
+      flight.fuelUsedKg !== null &&
+      Number.isFinite(flight.fuelUsedKg) &&
+      flight.fuelUsedKg >= 0 &&
+      flight.fuelUsedKg <= MAX_FUEL_KG
+    ) {
+      form.setValue('fuelBurned', Math.round(flight.fuelUsedKg), {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+    } else {
+      toast.warning('Fuel used could not be filled automatically. Please enter it manually.');
     }
 
     const normalize = (value: string | null | undefined) =>
